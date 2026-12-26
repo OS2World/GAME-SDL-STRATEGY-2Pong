@@ -56,8 +56,8 @@ SDL_Surface * ImageLoad(char *file)
 {
 	SDL_Surface *temp1, *temp2;
 	temp1 = SDL_LoadBMP(file);
-	temp2 = SDL_ConvertSurfaceFormat(temp1, SDL_PIXELFORMAT_ARGB8888, 0);
-	SDL_FreeSurface(temp1);
+	temp2 = SDL_ConvertSurface(temp1, SDL_PIXELFORMAT_ARGB8888);
+	SDL_DestroySurface(temp1);
 	return temp2;
 }
 
@@ -86,7 +86,7 @@ void AddRectList(Game * game, SDL_Rect rect)
 }
 void InitBackground(SDL_Surface * screen)
 {
-	SDL_FillRect(screen,NULL,0x000000);
+	SDL_FillSurfaceRect(screen,NULL,0x000000);
 }
 
 void WindowToGameCoords(Game *game, int wx, int wy, int *gx, int *gy)
@@ -120,8 +120,8 @@ void PresentScreen(Game *game)
 		r.h = (int)(src->h * scale);
 		r.x = (dst->w - r.w) / 2;
 		r.y = (dst->h - r.h) / 2;
-		SDL_FillRect(dst, NULL, 0);
-		SDL_BlitScaled(src, NULL, dst, &r);
+		SDL_FillSurfaceRect(dst, NULL, 0);
+		SDL_BlitSurfaceScaled(src, NULL, dst, &r, SDL_SCALEMODE_NEAREST);
 	} else {
 		SDL_BlitSurface(src, NULL, dst, NULL);
 	}

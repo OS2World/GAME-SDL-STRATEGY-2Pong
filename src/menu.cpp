@@ -64,7 +64,7 @@ void DrawMenu(xmlNode *Nodes[10],int hover, int n, Game *game) {
 	SDL_Surface *screen = game->GetScreen();
 	SDLFont *font = game->GetFont();
 	char * str;
-	SDL_FillRect(screen,NULL,0x000000);
+	SDL_FillSurfaceRect(screen,NULL,0x000000);
 	drawString(screen,font,60,10,GetNodeValue(Nodes[0],"title"));
 	for (int i=1;i<n;i++) {
 		str=GetNodeValue(Nodes[i],"title");
@@ -115,10 +115,10 @@ xmlNode * ShowNode(xmlNode * a_node, char * name, Game *game) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
 		{
-			if (event.type == SDL_QUIT)  { return NULL; }
+			if (event.type == SDL_EVENT_QUIT)  { return NULL; }
 
-			if (event.type == SDL_KEYDOWN) {
-				if (event.key.keysym.sym == SDLK_ESCAPE) {
+			if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_ESCAPE) {
 					if (!strcmp(name,"main")) {
 						return NULL;
 					}
@@ -126,20 +126,20 @@ xmlNode * ShowNode(xmlNode * a_node, char * name, Game *game) {
 						done = 1;
 					}
 				}
-				if (event.key.keysym.sym == SDLK_RETURN &&
-				    (event.key.keysym.mod & KMOD_ALT)) {
+				if (event.key.key == SDLK_RETURN &&
+				    (event.key.mod & SDL_KMOD_ALT)) {
 					Uint32 wflags = SDL_GetWindowFlags(window);
 					SDL_SetWindowFullscreen(window,
-					    (wflags & SDL_WINDOW_FULLSCREEN_DESKTOP) ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+					    !(wflags & SDL_WINDOW_FULLSCREEN));
 				}
 			}
-			if (event.type == SDL_MOUSEBUTTONUP) {
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 				if (mousehover)
 					return Nodes[mousehover];
 			}
 		}
-		int wx, wy;
-		SDL_GetMouseState(&wx, &wy);
+		float fx, fy; int wx, wy;
+		SDL_GetMouseState(&fx, &fy); wx = (int)fx; wy = (int)fy;
 		WindowToGameCoords(game, wx, wy, &x, &y);
 		if (x > 90 && x < 300 && y > 60 && y < 20+(n+1)*40) {
 			i=(int)(y-20)/40 - 1;

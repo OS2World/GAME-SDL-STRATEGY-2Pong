@@ -9,7 +9,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 char* GetNodeValue(xmlNode* a_node, char *name);
 xmlNode* GetPlayNode(xmlNode * a_node,char* mode,char* difficulty);

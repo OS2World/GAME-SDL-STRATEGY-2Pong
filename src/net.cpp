@@ -85,13 +85,13 @@ int StartServer(UDPsocket *sock, IPaddress *address, int *channel, int port) {
 	SDL_Event event;
 	while (!SDLNet_UDP_Recv(*sock, in)) {
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_QUIT)  { 
+			if (event.type == SDL_EVENT_QUIT)  { 
 				SDLNet_UDP_Unbind(*sock, *channel);
 				SDLNet_FreePacket(in);
 				return 1;
 			}
-			if (event.type == SDL_KEYDOWN)
-				if (event.key.keysym.sym == SDLK_ESCAPE) {
+			if (event.type == SDL_EVENT_KEY_DOWN)
+				if (event.key.key == SDLK_ESCAPE) {
 					SDLNet_UDP_Unbind(*sock, *channel);
 					SDLNet_FreePacket(in);
 					return 1;
@@ -132,14 +132,14 @@ int StartClient(UDPsocket *sock, IPaddress address, int *channel, int myport) {
 	SDL_Event event;
 	while (!SDLNet_UDP_Recv(*sock, in)) {
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_QUIT)  {
+			if (event.type == SDL_EVENT_QUIT)  {
 				SDLNet_UDP_Unbind(*sock, *channel);
 				SDLNet_FreePacket(in);
 				SDLNet_FreePacket(out);
 				return -1;
 			}
-			if (event.type == SDL_KEYDOWN)
-				if (event.key.keysym.sym == SDLK_ESCAPE) {
+			if (event.type == SDL_EVENT_KEY_DOWN)
+				if (event.key.key == SDLK_ESCAPE) {
 					SDLNet_UDP_Unbind(*sock, *channel);
 					SDLNet_FreePacket(in);
 					SDLNet_FreePacket(out);
@@ -170,23 +170,23 @@ IPaddress GetAddress(Game *game) {
 	while (!done) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_QUIT)  { return ip; }
-			if (event.type == SDL_KEYDOWN) {
+			if (event.type == SDL_EVENT_QUIT)  { return ip; }
+			if (event.type == SDL_EVENT_KEY_DOWN) {
 				old = len;
-				if (event.key.keysym.sym == SDLK_ESCAPE) { return ip; }
-				else if (event.key.keysym.sym == SDLK_RETURN) { done=1; }
-				else if ((event.key.keysym.sym <= 57 && event.key.keysym.sym >= 48) ||
-						event.key.keysym.sym == 46 ||
-						(event.key.keysym.sym <= 90 && event.key.keysym.sym >= 65) ||
-						(event.key.keysym.sym <= 122 && event.key.keysym.sym >= 97)) {
-					str[len]=event.key.keysym.sym;
+				if (event.key.key == SDLK_ESCAPE) { return ip; }
+				else if (event.key.key == SDLK_RETURN) { done=1; }
+				else if ((event.key.key <= 57 && event.key.key >= 48) ||
+						event.key.key == 46 ||
+						(event.key.key <= 90 && event.key.key >= 65) ||
+						(event.key.key <= 122 && event.key.key >= 97)) {
+					str[len]=event.key.key;
 					len++;
 				}
-				else if (event.key.keysym.sym == SDLK_SEMICOLON && (event.key.keysym.mod & (KMOD_RSHIFT | KMOD_LSHIFT))) {
+				else if (event.key.key == SDLK_SEMICOLON && (event.key.mod & (SDL_KMOD_RSHIFT | SDL_KMOD_LSHIFT))) {
 					str[len]=58;
 					len++;
 				}
-				else if (event.key.keysym.sym == SDLK_BACKSPACE) {
+				else if (event.key.key == SDLK_BACKSPACE) {
 					len--;
 					str[len]=0;
 				}
@@ -233,11 +233,11 @@ int GetPort(Game *game, int server) {
 	while (!done) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_QUIT)  { return -1; }
-			if (event.type == SDL_KEYDOWN) {
+			if (event.type == SDL_EVENT_QUIT)  { return -1; }
+			if (event.type == SDL_EVENT_KEY_DOWN) {
 				old=port;
-				if (event.key.keysym.sym == SDLK_ESCAPE) { return -1; }
-				else if (event.key.keysym.sym == SDLK_RETURN) {
+				if (event.key.key == SDLK_ESCAPE) { return -1; }
+				else if (event.key.key == SDLK_RETURN) {
 					if (!server) done=1;
 					else if (port) done=1;
 					else {
@@ -247,9 +247,9 @@ int GetPort(Game *game, int server) {
 						SDL_Delay(200);
 					}
 				}
-				else if (event.key.keysym.sym <= 57 && event.key.keysym.sym >= 48)
-					port = 10*port + event.key.keysym.sym - 48;
-				else if (event.key.keysym.sym == SDLK_BACKSPACE) { port = port / 10; }
+				else if (event.key.key <= 57 && event.key.key >= 48)
+					port = 10*port + event.key.key - 48;
+				else if (event.key.key == SDLK_BACKSPACE) { port = port / 10; }
 				if (port > 65535) port = 65535;
 				if (old!=port) {
 					InitBackground(screen);

@@ -19,7 +19,7 @@ void AddToList(SDL_Rect list[], SDL_Rect rect, int *rectlistnum) {
 }
 
 void CSprite::destroy() {
-//	SDL_FreeSurface(mBackreplacement);
+//	SDL_DestroySurface(mBackreplacement);
 //	mSpriteBase->destroy();
 }
 
@@ -30,7 +30,7 @@ int CSprite::init(CSpriteBase *base, SDL_Surface *screen)
   if(mSpriteBase->mBuilt)
   {
     if(mSpriteBase->mNumframes>1) mAnimating=1;
-    mBackreplacement = SDL_ConvertSurfaceFormat(mSpriteBase->mAnim[0].image, SDL_PIXELFORMAT_ARGB8888, 0);
+    mBackreplacement = SDL_ConvertSurface(mSpriteBase->mAnim[0].image, SDL_PIXELFORMAT_ARGB8888);
   }
   mScreen = screen;
   return 0;

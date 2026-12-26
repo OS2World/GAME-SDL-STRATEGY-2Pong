@@ -10,12 +10,17 @@
   I'm just curious. That's all.
 */
 
+#include "sdl3_surface_compat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "font.h"
 
@@ -93,10 +98,10 @@ SDLFont *initFont(char *fontdir, float r, float g, float b, float a)
   bmask = 0x00ff0000;
   amask = 0xff000000;
   #endif
-  tempSurface = SDL_CreateRGBSurfaceFrom(tempFont->data, width, width,
+  tempSurface = CompatCreateRGBSurfaceFrom(tempFont->data, width, width,
                               32, width*4, rmask, gmask, bmask, amask);
-  tempFont->font = SDL_ConvertSurfaceFormat(tempSurface, SDL_PIXELFORMAT_ARGB8888, 0);
-  SDL_FreeSurface(tempSurface);
+  tempFont->font = SDL_ConvertSurface(tempSurface, SDL_PIXELFORMAT_ARGB8888);
+  SDL_DestroySurface(tempSurface);
 
   // let's create a variable to hold all the widths of the font
   tempFont->widths = new int[256];
@@ -224,7 +229,7 @@ void freeFont(SDLFont *font)
   if (!font) return;
   delete [] font->widths;
   delete [] font->data;
-  SDL_FreeSurface(font->font);
+  SDL_DestroySurface(font->font);
   delete font;
 }
 

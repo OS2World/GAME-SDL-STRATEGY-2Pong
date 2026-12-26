@@ -1,61 +1,32 @@
-# Makefile.os2 -- 2Pong, GCC 9.2 / kLIBC / SDL2 (ArcaOS)
-#
-# Requires (all from ArcaOS RPM repository):
-#   SDL2     - SDL2_dll.a   + SDL2.dll      (yum install SDL2-devel)
-#   SDL2_mixer - SDL2_mixer_dll.a           (yum install SDL2_mixer-devel)
-#   SDL2_net - SDL2_net_dll.a               (yum install SDL2_net-devel)
-#   libxml2  - xml2_dll.a   + xml2.dll      (yum install libxml2-devel)
-#
-# Note: adjust library names below if your ArcaOS RPM uses different filenames
-# Run from 2Pong-Source\ via compile-2pong.cmd
+# Makefile.os2 -- 2Pong for ArcaOS/OS2 with SDL3 (run from src/)
+# libxml2 comes from RPM (libxml2-devel)
+SHELL    = sh
+CXX      = g++
+CC       = gcc
+SDL3DIR ?= ../../../LIBs/LIB-SDL3
+INCS     = -I. -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include -IC:/usr/include/libxml2
+CXXFLAGS = -O2 -Wall -Wno-write-strings -fno-exceptions -mstackrealign $(INCS)
+CFLAGS   = -O2 -Wall -mstackrealign $(INCS)
+LDFLAGS  = -Zomf -Zhigh-mem -Zmap
+LIBS     = $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lxml2 -lm
 
-CXX = g++
+EXE  = ../2pong.exe
+OBJS = defs.obj CSpriteBase.obj CSprite.obj font.obj ai.obj physics.obj net.obj menu.obj draw.obj \
+	powerups.obj balls.obj paddles.obj game.obj main.obj sdlnet_compat.obj sdl3_mixer_compat.obj
 
-SDL_INC  = $(UNIXROOT)/usr/include
-SDL_LIB  = $(UNIXROOT)/usr/lib
-XML_INC  = $(UNIXROOT)/usr/include/libxml2
+all: $(EXE) dlls
 
-# -I$(SDL_INC)     makes <SDL2/SDL.h> resolve to .../include/SDL2/SDL.h
-# -I$(XML_INC)     makes <libxml/tree.h> resolve to .../libxml2/libxml/tree.h
-CXXFLAGS = -O2 -Zomf \
-	-I. -I$(SDL_INC) -I$(XML_INC) \
-	-Wall -W \
-	-Wno-unused-parameter \
-	-Wno-write-strings \
-	-Wno-unused-but-set-variable \
-	-fno-exceptions \
-	-MMD -MP
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll ..
 
-DEPS = $(SOURCES:.cpp=.d)
--include $(DEPS)
+$(EXE): $(OBJS) 2pong.def
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) 2pong.def
 
-LDFLAGS = -Zomf -Zstack 512 -Zmt
+%.obj: %.cpp
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
-EXE = ../2pong.exe
-
-SOURCES = defs.cpp CSpriteBase.cpp CSprite.cpp font.cpp ai.cpp physics.cpp \
-	net.cpp menu.cpp draw.cpp powerups.cpp balls.cpp paddles.cpp \
-	game.cpp main.cpp sdl2mix_compat.cpp
-
-OBJECTS = $(SOURCES:.cpp=.o)
-
-.DEFAULT_GOAL := all
-
-.PHONY: all clean
-
-all: $(EXE)
-
-$(EXE): $(OBJECTS)
-	g++ $(LDFLAGS) -o $@ 2pong.def $(OBJECTS) \
-		$(SDL_LIB)/SDL2_dll.a \
-		$(SDL_LIB)/SDL2_mixer_dll.a \
-		$(SDL_LIB)/SDL2_net_dll.a \
-		$(SDL_LIB)/xml2_dll.a
+%.obj: %.c
+	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	-del *.o 2>NUL
-	-del *.d 2>NUL
-	-del ..\2pong.exe 2>NUL
-
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -o $@ -c $<
+	rm -f $(OBJS) $(EXE) ../2pong.map

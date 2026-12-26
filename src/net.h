@@ -2,7 +2,7 @@
 #define __NET_H__
 #include "defs.h"
 #include "draw.h"
-#include <SDL2/SDL_net.h>
+#include "sdlnet_compat.h"
 
 #ifndef htons
 #define htons(A)  ((((Uint16)(A) & 0xff00) >> 8) | \

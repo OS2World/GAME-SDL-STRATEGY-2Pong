@@ -87,7 +87,7 @@ void KillPowerup(Powerup *powerup, Game *game)
 {
 	SDL_Surface *screen = game->GetScreen();
 	SDL_Rect rect = powerup->GetSDLRect();
-	SDL_FillRect(screen,&rect,0x000000);
+	SDL_FillSurfaceRect(screen,&rect,0x000000);
 	SDL_UpdateWindowSurfaceRects(game->GetWindow(), &rect, 1);
 	powerup->SetState(0);
 	powerup->SetAlive(0);

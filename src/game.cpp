@@ -5,7 +5,7 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 	//Game game; // In order to be able to play time after time, game has to
 					// be initialzed every time...
 	if (init) InitGame(game, balls,paddles,powerups,game->GetMode(),game->GetDifficulty(),def);
-	const Uint8* keys;
+	const bool* keys;
 	//DrawBG(screen,back);
 	//UpdateAI();
 	int gone=0;
@@ -27,7 +27,7 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 			printf("SDLNet_AllocPacket: %s\n", SDLNet_GetError());
 		}
 	}
-	{ int wx, wy; SDL_GetMouseState(&wx, &wy); WindowToGameCoords(game, wx, wy, &mx, &my); }
+	{ float fx, fy; int wx, wy; SDL_GetMouseState(&fx, &fy); wx = (int)fx; wy = (int)fy; WindowToGameCoords(game, wx, wy, &mx, &my); }
 	myold = my;
 	while (!done)
 	{
@@ -35,25 +35,25 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 
 		while (SDL_PollEvent(&event))
 		{
-			if (event.type == SDL_QUIT)  { done = 1; }
+			if (event.type == SDL_EVENT_QUIT)  { done = 1; }
 
-			if (event.type == SDL_KEYDOWN) {
-				if (event.key.keysym.sym == SDLK_ESCAPE) {
+			if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_ESCAPE) {
 					if (net) {
 						SDLNet_FreePacket(out);
 						SDLNet_FreePacket(in);
 					}
 					return 1;
 				}
-				if (event.key.keysym.sym == SDLK_p) {
+				if (event.key.key == SDLK_P) {
 					game->SetBegin(0);
 					done=1;
 				}
-				if (event.key.keysym.sym == SDLK_RETURN &&
-				    (event.key.keysym.mod & KMOD_ALT)) {
+				if (event.key.key == SDLK_RETURN &&
+				    (event.key.mod & SDL_KMOD_ALT)) {
 					Uint32 wflags = SDL_GetWindowFlags(game->GetWindow());
 					SDL_SetWindowFullscreen(game->GetWindow(),
-					    (wflags & SDL_WINDOW_FULLSCREEN_DESKTOP) ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+					    !(wflags & SDL_WINDOW_FULLSCREEN));
 				}
 			}
 		}
@@ -62,7 +62,7 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 		{
 			ResetRectList(game);
 			keys = SDL_GetKeyboardState(NULL);
-			{ int wx, wy; SDL_GetMouseState(&wx, &wy); WindowToGameCoords(game, wx, wy, &mx, &my); }
+			{ float fx, fy; int wx, wy; SDL_GetMouseState(&fx, &fy); wx = (int)fx; wy = (int)fy; WindowToGameCoords(game, wx, wy, &mx, &my); }
 			mspeed = my - myold;
 			myold = my;
 			for (int i = 0; i < def.GetMaxPaddles(); i++)
@@ -171,7 +171,7 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 		SDLNet_FreePacket(out);
 		SDLNet_FreePacket(in);
 	}
-	SDL_ShowCursor(1);
+	SDL_ShowCursor();
 	return 0;
 }
 

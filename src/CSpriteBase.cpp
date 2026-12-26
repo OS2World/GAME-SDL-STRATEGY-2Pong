@@ -2,7 +2,7 @@
 #include <string.h>
 
 void CSpriteBase::destroy() {
-	SDL_FreeSurface(mAnim->image);
+	SDL_DestroySurface(mAnim->image);
 }
 
 int CSpriteBase::init(char *dir)
@@ -37,9 +37,9 @@ int CSpriteBase::init(char *dir)
       snprintf(filename, sizeof(filename), "%s/%s", dir, name);
       SDL_Surface *temp;
       if((temp = SDL_LoadBMP(filename)) == NULL) return -1;
-      if(r >= 0) SDL_SetColorKey(temp, SDL_TRUE, SDL_MapRGB(temp->format, r, g, b));
-      mAnim[count].image = SDL_ConvertSurfaceFormat(temp, SDL_PIXELFORMAT_ARGB8888, 0);
-      SDL_FreeSurface(temp);
+      if(r >= 0) SDL_SetSurfaceColorKey(temp, true, SDL_MapSurfaceRGB(temp, r, g, b));
+      mAnim[count].image = SDL_ConvertSurface(temp, SDL_PIXELFORMAT_ARGB8888);
+      SDL_DestroySurface(temp);
 
       mAnim[count].pause = pause;
       if(!mW) mW = mAnim[count].image->w;

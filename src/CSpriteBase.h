@@ -1,7 +1,11 @@
 #ifndef __CSPRITEBASE_H__
 #define __CSPRITEBASE_H__
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 struct CSpriteFrame
 {
