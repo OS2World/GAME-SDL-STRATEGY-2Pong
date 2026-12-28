@@ -134,6 +134,8 @@ xmlNode * ShowNode(xmlNode * a_node, char * name, Game *game) {
 					Uint32 wflags = SDL_GetWindowFlags(window);
 					SDL_SetWindowFullscreen(window,
 					    !(wflags & SDL_WINDOW_FULLSCREEN));
+					SDL_SyncWindow(window);
+					PresentScreen(game);
 				}
 			}
 			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {

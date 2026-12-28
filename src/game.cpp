@@ -54,6 +54,8 @@ int GameMain(Game *game,int init,Ball *balls, Paddle *paddles, Powerup *powerups
 					Uint32 wflags = SDL_GetWindowFlags(game->GetWindow());
 					SDL_SetWindowFullscreen(game->GetWindow(),
 					    !(wflags & SDL_WINDOW_FULLSCREEN));
+					SDL_SyncWindow(game->GetWindow());
+					PresentScreen(game);
 				}
 			}
 		}

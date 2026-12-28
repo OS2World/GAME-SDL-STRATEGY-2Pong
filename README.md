@@ -1,5 +1,10 @@
 # 2Pong for OS/2 and ArcaOS
 
+## 1.0.1a-r4 (SDL3)
+
+* **Alt+Enter** switches between full screen and window.
+* The menu is repainted after switching, instead of staying black.
+
 ## 1.0.1a-r3 (SDL3)
 
 * Fixes the black window at start: the main menu only appeared after the mouse moved
