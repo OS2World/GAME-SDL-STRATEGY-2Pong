@@ -1,5 +1,10 @@
 # 2Pong for OS/2 and ArcaOS
 
+## 1.0.1a-r3 (SDL3)
+
+* Fixes the black window at start: the main menu only appeared after the mouse moved
+  over one of its items.
+
 ## 1.0.1a-r2 (SDL3)
 
 * This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the

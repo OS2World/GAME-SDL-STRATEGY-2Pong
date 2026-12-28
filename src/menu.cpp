@@ -110,12 +110,15 @@ xmlNode * ShowNode(xmlNode * a_node, char * name, Game *game) {
 			}
 		}
 	}
-	SDL_UpdateWindowSurface(window);
+	PresentScreen(game);
 	while (!done) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
 		{
 			if (event.type == SDL_EVENT_QUIT)  { return NULL; }
+
+			if (event.type == SDL_EVENT_WINDOW_EXPOSED)
+				PresentScreen(game);
 
 			if (event.type == SDL_EVENT_KEY_DOWN) {
 				if (event.key.key == SDLK_ESCAPE) {
