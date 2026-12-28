@@ -1,5 +1,10 @@
 # 2Pong for OS/2 and ArcaOS
 
+## 1.0.1a-r5 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.0.1a-r4 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
